@@ -180,9 +180,12 @@ foreach ($rid in $Targets) {
         # The processor types come from RuntimeIdentifiers in ByteHop.Android.csproj. Without a keystore of
         # its own the APK is signed with the debug key of this computer, like the builds from Rider.
         $staging = Join-Path $PSScriptRoot 'ByteHop.Android\bin\publish'
+        # Without symbols, like the computers: otherwise every assembly in the APK names the path of its
+        # .pdb file, and so the user folder of the computer that built it.
         Invoke-Checked 'Publishing android' {
             dotnet publish 'ByteHop.Android\ByteHop.Android.csproj' -c Release -o $staging `
-                "-p:ApplicationDisplayVersion=$Version" "-p:ApplicationVersion=$androidCode"
+                "-p:ApplicationDisplayVersion=$Version" "-p:ApplicationVersion=$androidCode" `
+                -p:DebugType=none -p:DebugSymbols=false
         }
         $apk = Get-ChildItem -LiteralPath $staging -Filter '*-Signed.apk' | Select-Object -First 1
         if (-not $apk) {
