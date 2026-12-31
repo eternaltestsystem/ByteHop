@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             x:Class="ByteHop.Views.ApprovalDialog"
+             x:DataType="vm:ApprovalViewModel">
+    <Border Classes="dialog" MaxWidth="520">
+        <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Width="44" Height="44" CornerRadius="12" VerticalAlignment="Center"
+                        Background="{DynamicResource AccentTintBrush}" IsVisible="{Binding IsSafe}">
+                    <Path Classes="icon" Data="{StaticResource IconFolder}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <Border Width="44" Height="44" CornerRadius="12" VerticalAlignment="Center"
+                        Background="{DynamicResource DangerTintBrush}" IsVisible="{Binding IsDanger}">
+                    <Path Classes="icon" Stroke="{DynamicResource DangerBrush}" Data="{StaticResource IconTrash}"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Grid.Column="1" Classes="h1" Margin="14,0,0,0" VerticalAlignment="Center"
+                           TextWrapping="Wrap" Text="{Binding Title}" />
+            </Grid>
+
+            <Border Classes="card" IsVisible="{Binding HasLines}">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Lines}" MaxHeight="220">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ApprovalLine">
+                                <Border Classes="row">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Panel Width="22" Height="22" VerticalAlignment="Center">
+                                            <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}" />
+                                            <Path Classes="icon" Data="{StaticResource IconFile}" IsVisible="{Binding !IsFolder}" />
+                                        </Panel>
+                                        <TextBlock Grid.Column="1" Classes="strong" Margin="12,0" VerticalAlignment="Center"
+                                                   Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="2" Classes="muted small" VerticalAlignment="Center"
+                                                   Text="{Binding Detail}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Background="{DynamicResource SubtleSurfaceBrush}" Padding="14,10" IsVisible="{Binding HasLocation}">
+                        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding Location}" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+
+            <!-- A grid, not a horizontal StackPanel: only a bounded width lets the text wrap. -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Path Data="{StaticResource IconClock}" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.8"
+                      Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted small" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Text="{Binding Countdown}" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="{l:T 'Nein'}" Command="{Binding RejectCommand}" />
+                <Button Classes="accent" Content="{Binding YesLabel}" Command="{Binding ApproveCommand}"
+                        IsVisible="{Binding IsSafe}" />
+                <Button Classes="accent danger" Content="{Binding YesLabel}" Command="{Binding ApproveCommand}"
+                        IsVisible="{Binding IsDanger}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

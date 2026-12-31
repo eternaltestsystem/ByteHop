@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="480"
+             x:Class="ByteHop.Views.IncomingRequestDialog"
+             x:DataType="vm:IncomingRequestViewModel">
+    <Border Classes="dialog" Classes.suspicious="{Binding IsSuspicious}" MaxWidth="500">
+        <StackPanel Spacing="20">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="iconTile" Width="44" Height="44" CornerRadius="12" VerticalAlignment="Center">
+                    <Panel>
+                        <Path Classes="icon" Data="{StaticResource IconPhone}" IsVisible="{Binding IsPhone}" />
+                        <Path Classes="icon" Data="{StaticResource IconPc}" IsVisible="{Binding !IsPhone}" />
+                    </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Classes="h1" Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted small" Text="{Binding Detail}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding IsSuspicious}">
+                <Path Classes="warnIcon" Data="{StaticResource IconWarning}" Margin="0,0,8,0" VerticalAlignment="Top" />
+                <TextBlock Grid.Column="1" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap"
+                           Text="{Binding SuspiciousHint}" />
+            </Grid>
+
+            <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="10" Padding="16,14">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="{l:T 'GEWÄHLTE SICHTWEISE'}" FontSize="12" FontWeight="Bold" LetterSpacing="0.5"
+                               Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Classes="strong" Text="{Binding ModeTitle}" />
+                    <TextBlock Classes="muted small" Text="{Binding ModeDescription}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="6" HorizontalAlignment="Center" IsVisible="{Binding IsOpen}">
+                <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{Binding CodeHint}" TextWrapping="Wrap" />
+                <TextBlock HorizontalAlignment="Center" FontSize="52" FontWeight="Bold" LetterSpacing="6"
+                           Text="{Binding Code}"
+                           AutomationProperties.Name="{Binding CodeForScreenReader, StringFormat='Code {0}'}" />
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                    <Path Data="{StaticResource IconClock}" Stroke="{DynamicResource MutedTextBrush}"
+                          StrokeThickness="1.8" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" />
+                    <TextBlock Classes="muted small" Text="{Binding Status}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Border Classes="warning" IsVisible="{Binding !IsOpen}">
+                <TextBlock Text="{Binding Outcome}" TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" IsVisible="{Binding IsOpen}">
+                <Button Content="{l:T 'Ablehnen'}" MinWidth="130" Command="{Binding RejectCommand}"
+                        HorizontalContentAlignment="Center" />
+                <Button Classes="accent" Content="{l:T 'Annehmen'}" MinWidth="130" Command="{Binding AcceptCommand}"
+                        HorizontalContentAlignment="Center" />
+            </StackPanel>
+            <Button Content="{l:T 'Schließen'}" MinWidth="160" Command="{Binding CloseCommand}" IsVisible="{Binding !IsOpen}"
+                    HorizontalAlignment="Center" HorizontalContentAlignment="Center" />
+        </StackPanel>
+    </Border>
+</UserControl>

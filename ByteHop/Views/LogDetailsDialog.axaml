@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             x:Class="ByteHop.Views.LogDetailsDialog"
+             x:DataType="vm:LogDetailsViewModel">
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:LogDetailRow">
+            <!-- Label above value, so long names and paths have the whole width, also on phones -->
+            <StackPanel Spacing="1" Margin="0,0,0,10">
+                <TextBlock Classes="muted small" Text="{Binding Label}" />
+                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <Border Classes="dialog" MaxWidth="560">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="2" Margin="0,0,0,14">
+                <TextBlock Classes="h1" TextWrapping="Wrap" Text="{Binding Title}" />
+                <TextBlock Classes="muted" Text="{Binding Subtitle}" />
+            </StackPanel>
+            <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,0,0" Classes="accent"
+                    Content="{l:T 'Schließen'}" Command="{Binding CloseCommand}" IsDefault="True" IsCancel="True" />
+            <ScrollViewer MaxHeight="520">
+                <!-- Room on the right so the scroll bar never covers text -->
+                <StackPanel Margin="0,0,16,0">
+                    <ItemsControl ItemsSource="{Binding Action}" />
+                    <StackPanel IsVisible="{Binding HasConnection}">
+                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,2,0,12" />
+                        <TextBlock Classes="strong" Margin="0,0,0,8" Text="{l:T 'Verbindung'}" />
+                        <ItemsControl ItemsSource="{Binding Connection}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

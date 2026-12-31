@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             x:Class="ByteHop.Views.StorageAccessDialog"
+             x:DataType="vm:StorageAccessViewModel">
+    <Border Classes="dialog" MaxWidth="520">
+        <StackPanel Spacing="16">
+            <TextBlock Classes="h1" TextWrapping="Wrap" Text="{l:T 'Zugriff auf alle Dateien erlauben'}" />
+            <TextBlock TextWrapping="Wrap"
+                       Text="{l:T 'Damit du jeden Ordner freigeben kannst, auch Download und das Hauptverzeichnis, und damit heruntergeladene Dateien dort ankommen, braucht ByteHop die Android-Berechtigung „Zugriff auf alle Dateien“.'}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{l:T 'Android öffnet gleich die Einstellungen. Schalte dort den Schalter für ByteHop ein und komm mit der Zurück-Taste hierher zurück.'}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="{l:T 'Später'}" Command="{Binding LaterCommand}" />
+                <Button Classes="accent" Content="{l:T 'Einstellungen öffnen'}" Command="{Binding OpenSettingsCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

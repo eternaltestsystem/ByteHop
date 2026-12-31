@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             xmlns:local="using:ByteHop.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="ByteHop.Views.FilesView"
+             x:DataType="vm:FilesViewModel">
+    <UserControl.DataTemplates>
+        <!-- Header and list of one side; the bar below differs per side and lives in the view -->
+        <DataTemplate DataType="vm:PaneViewModel">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="8,10,8,10" BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                        <!-- Selects every entry of the folder; a dash while only some are selected -->
+                        <CheckBox IsChecked="{Binding AllSelected, Mode=OneWay}" Command="{Binding ToggleAllCommand}"
+                                  IsVisible="{Binding ShowSelectAll}" MinWidth="0" Margin="6,0,8,0"
+                                  VerticalAlignment="Center" ToolTip.Tip="{l:T 'Alle auswählen'}"
+                                  AutomationProperties.Name="{l:T 'Alle auswählen'}" />
+                        <Button Grid.Column="1" Classes="link" Content="{l:T '‹ Zurück'}" Command="{Binding UpCommand}"
+                                IsVisible="{Binding CanGoUp}" VerticalAlignment="Center" ToolTip.Tip="{l:T 'Eine Ebene höher'}" />
+                        <StackPanel Grid.Column="2" Margin="6,0" VerticalAlignment="Center">
+                            <TextBlock FontWeight="Bold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                            <!-- The badge first, so a long path is shortened and the badge stays readable -->
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Classes="chip badge" Classes.private="{Binding IsLocationPrivate}"
+                                        Classes.shared="{Binding IsLocationShared}" Margin="0,0,6,0"
+                                        VerticalAlignment="Center" IsVisible="{Binding HasLocationBadge}"
+                                        ToolTip.Tip="{Binding LocationBadgeHint}">
+                                    <TextBlock Text="{Binding LocationBadge}" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Classes="muted small" Text="{Binding Location}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                        <Button Grid.Column="3" Classes="link" Content="{l:T 'Aktualisieren'}"
+                                Command="{Binding ReloadCommand}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+                <Panel>
+                    <ScrollViewer local:ScrollMemory.IsEnabled="True">
+                        <ItemsControl ItemsSource="{Binding Entries}">
+                            <ItemsControl.ItemsPanel>
+                                <!-- Rows exist only while visible, so previews load only for those -->
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EntryItemViewModel">
+                                    <Button Classes="entry" Classes.selected="{Binding IsSelected}"
+                                            Classes.private="{Binding IsPrivate}"
+                                            Command="{Binding $parent[ItemsControl].((vm:PaneViewModel)DataContext).OpenCommand}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding DisplayName}">
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <CheckBox IsChecked="{Binding IsSelected}" IsVisible="{Binding CanSelect}"
+                                                      MinWidth="0" Margin="0,0,10,0" VerticalAlignment="Center"
+                                                      AutomationProperties.Name="{Binding SelectLabel}" />
+                                            <Panel Grid.Column="1" Width="22" Height="22" VerticalAlignment="Center"
+                                                   IsVisible="{Binding !ShowThumbnailSlot}">
+                                                <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}" />
+                                                <Path Classes="icon" Data="{StaticResource IconFile}" IsVisible="{Binding !IsFolder}" />
+                                            </Panel>
+                                            <Border Grid.Column="1" Width="32" Height="32" CornerRadius="5" ClipToBounds="True"
+                                                    VerticalAlignment="Center" IsVisible="{Binding ShowThumbnailSlot}">
+                                                <Panel>
+                                                    <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"
+                                                           IsVisible="{Binding HasThumbnail}" />
+                                                    <Panel Width="22" Height="22" IsVisible="{Binding ShowSymbol}">
+                                                        <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}" />
+                                                        <Path Classes="icon" Data="{StaticResource IconFile}" IsVisible="{Binding !IsFolder}" />
+                                                    </Panel>
+                                                </Panel>
+                                            </Border>
+                                            <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Classes="strong" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="muted small" Text="{Binding Detail}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Classes="muted" Margin="16" TextWrapping="Wrap" Text="{Binding EmptyText}"
+                               IsVisible="{Binding ShowEmpty}" />
+                    <TextBlock Classes="muted" Margin="16" TextWrapping="Wrap" Text="{Binding Message}"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="muted" Margin="16" Text="{l:T 'Wird geladen …'}" IsVisible="{Binding IsLoading}" />
+                </Panel>
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Grid x:Name="Root" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="20">
+        <!-- Phone: "Mein Gerät" and "Gegenüber" -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*" Margin="0,0,0,12" IsVisible="{Binding IsCompact}">
+            <ToggleButton Classes="paneTab" Content="{l:T 'Mein Gerät'}" IsChecked="{Binding ShowLocalOnly}" />
+            <ToggleButton Grid.Column="1" Classes="paneTab" Content="{l:T 'Gegenüber'}" IsChecked="{Binding ShowRemote}" />
+        </Grid>
+
+        <!-- Delete mode of the other device -->
+        <Border Grid.Row="1" Classes="deleteBanner" Margin="0,0,0,12" IsVisible="{Binding IsOtherDeleteMode}">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                <Path Classes="icon" Stroke="{DynamicResource DangerBrush}" Data="{StaticResource IconTrash}"
+                      VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Margin="12,0">
+                    <TextBlock FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Text="{Binding OtherDeleteText}"
+                               TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Foreground="#7A1C16" Text="{Binding OtherDeleteNote}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="{l:T 'Löschmodus beenden'}" Command="{Binding EndDeleteModeCommand}"
+                        VerticalAlignment="Center" IsVisible="{Binding !IsCompact}" />
+                <Button Grid.Row="1" Grid.Column="1" Margin="12,8,0,0" Content="{l:T 'Löschmodus beenden'}"
+                        Command="{Binding EndDeleteModeCommand}" IsVisible="{Binding IsCompact}" />
+            </Grid>
+        </Border>
+
+        <!-- Switching the other device's delete mode on -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,12" Spacing="10"
+                    IsVisible="{Binding CanUseDeleteMode}">
+            <Button Content="{l:T 'Löschmodus einschalten …'}" Command="{Binding StartDeleteModeCommand}"
+                    IsVisible="{Binding !IsOtherDeleteMode}"
+                    ToolTip.Tip="{l:T 'Das andere Gerät muss zustimmen; danach darfst du dort für kurze Zeit löschen.'}" />
+        </StackPanel>
+
+        <!-- Transfers with this device that broke off when the connection ended -->
+        <ItemsControl x:Name="PendingList" Grid.Row="3" ItemsSource="{Binding Pending}" IsVisible="{Binding ShowPending}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PendingTransferItemViewModel">
+                    <Border Classes="warning" Margin="0,0,0,12" Padding="14,10">
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+                            <Path Classes="icon" Stroke="{DynamicResource WarningTextBrush}" Data="{StaticResource IconClock}"
+                                  VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                <TextBlock FontWeight="Bold" Text="{Binding Title}" TextWrapping="Wrap" />
+                                <TextBlock Classes="small" Text="{Binding Detail}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                                        IsVisible="{Binding !$parent[ItemsControl].((vm:FilesViewModel)DataContext).IsCompact}">
+                                <Button Classes="link" Content="{l:T 'Verwerfen'}"
+                                        Command="{Binding $parent[ItemsControl].((vm:FilesViewModel)DataContext).DiscardPendingCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Classes="accent" Content="{l:T 'Fortsetzen'}"
+                                        Command="{Binding $parent[ItemsControl].((vm:FilesViewModel)DataContext).ResumeCommand}"
+                                        CommandParameter="{Binding}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,8,0,0"
+                                        IsVisible="{Binding $parent[ItemsControl].((vm:FilesViewModel)DataContext).IsCompact}">
+                                <Button Classes="accent" Content="{l:T 'Fortsetzen'}"
+                                        Command="{Binding $parent[ItemsControl].((vm:FilesViewModel)DataContext).ResumeCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Classes="link" Content="{l:T 'Verwerfen'}"
+                                        Command="{Binding $parent[ItemsControl].((vm:FilesViewModel)DataContext).DiscardPendingCommand}"
+                                        CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid x:Name="Panes" Grid.Row="4" ColumnDefinitions="*,14,*">
+            <Border x:Name="LocalPane" Classes="card pane" IsVisible="{Binding ShowLocalPane}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Classes="paneFooter" IsVisible="{Binding Local.HasFooter}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="muted small" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Text="{Binding Local.FooterHint}" />
+                            <Button Grid.Column="1" Classes="accent" Margin="10,0,0,0" Content="{Binding PushLabel}"
+                                    Command="{Binding PushCommand}" IsVisible="{Binding OtherAllowsPush}" />
+                        </Grid>
+                    </Border>
+                    <ContentControl Content="{Binding Local}" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="RemotePane" Grid.Column="2" Classes="card pane" Classes.danger="{Binding Remote.IsDanger}"
+                    IsVisible="{Binding ShowRemotePane}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Classes="paneFooter" IsVisible="{Binding Remote.HasFooter}">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Classes="muted small" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Text="{Binding Remote.FooterHint}" />
+                            <Button Grid.Column="1" Classes="accent" Margin="10,0,0,0" Content="{Binding PullLabel}"
+                                    Command="{Binding PullCommand}" />
+                            <Button Grid.Column="2" Classes="accent danger" Margin="10,0,0,0" Content="{Binding DeleteLabel}"
+                                    Command="{Binding DeleteCommand}" IsVisible="{Binding IsOtherDeleteMode}" />
+                        </Grid>
+                    </Border>
+                    <ContentControl Content="{Binding Remote}" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Running transfers, or the outcome of the last action -->
+        <StackPanel Grid.Row="5">
+            <!-- A transfer the other device runs with this one: it fetches from here or sends files here -->
+            <Border Classes="card" Margin="0,12,0,0" Padding="14,10" IsVisible="{Binding IsServing}">
+                <Panel>
+                    <StackPanel Spacing="6" IsVisible="{Binding IsCompact}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding ServedTitle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="muted small" Text="{Binding ServedDetail}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Margin="10,0,0,0" Content="{l:T 'Abbrechen'}" Command="{Binding CancelServedCommand}" />
+                        </Grid>
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding ServedPercent}" AutomationProperties.Name="{l:T 'Fortschritt'}" />
+                    </StackPanel>
+                    <!-- Computer: the details under the bar, so a long line never squeezes the bar -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !IsCompact}">
+                        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding ServedTitle}"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                        <StackPanel Grid.Column="1" Margin="14,0" Spacing="4" VerticalAlignment="Center">
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding ServedPercent}"
+                                         AutomationProperties.Name="{l:T 'Fortschritt'}" />
+                            <TextBlock Classes="muted small" Text="{Binding ServedDetail}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="{l:T 'Abbrechen'}" Command="{Binding CancelServedCommand}" />
+                    </Grid>
+                </Panel>
+            </Border>
+            <Border Classes="card" Margin="0,12,0,0" Padding="14,10" IsVisible="{Binding IsTransferring}">
+                <Panel>
+                <!-- Phone: one item per line -->
+                <StackPanel Spacing="6" IsVisible="{Binding IsCompact}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding TransferTitle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="muted small" Text="{Binding TransferDetail}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Margin="10,0,0,0" Content="{l:T 'Abbrechen'}" Command="{Binding CancelTransferCommand}" />
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding TransferPercent}"
+                                 IsIndeterminate="{Binding TransferIndeterminate}" AutomationProperties.Name="{l:T 'Fortschritt'}" />
+                </StackPanel>
+                <Grid x:Name="TransferGrid" ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding !IsCompact}">
+                    <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding TransferTitle}"
+                               TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                    <StackPanel Grid.Column="1" Margin="14,0" Spacing="4" VerticalAlignment="Center">
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding TransferPercent}"
+                                     IsIndeterminate="{Binding TransferIndeterminate}" AutomationProperties.Name="{l:T 'Fortschritt'}" />
+                        <TextBlock Classes="muted small" Text="{Binding TransferDetail}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{l:T 'Abbrechen'}" Command="{Binding CancelTransferCommand}" />
+                </Grid>
+                </Panel>
+            </Border>
+            <Border Classes="card" Margin="0,12,0,0" Padding="16,10" IsVisible="{Binding ShowStatus}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Status}" />
+                    <Button Grid.Column="1" Classes="link" Content="OK" Command="{Binding DismissStatusCommand}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

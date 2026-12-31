@@ -1,0 +1,45 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             xmlns:views="using:ByteHop.Views"
+             x:Class="ByteHop.App"
+             RequestedThemeVariant="Light">
+    <!-- The design is light only for now. -->
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="vm:DevicesViewModel">
+            <views:DevicesView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SharesViewModel">
+            <views:SharesView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SettingsViewModel">
+            <views:SettingsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:FilesViewModel">
+            <views:FilesView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:LogViewModel">
+            <views:LogView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:TrashViewModel">
+            <views:TrashView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:UpdatesViewModel">
+            <views:UpdatesView />
+        </DataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/Palette.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="/Styles/AppStyles.axaml" />
+    </Application.Styles>
+</Application>

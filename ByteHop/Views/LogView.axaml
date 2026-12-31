@@ -1,0 +1,366 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="ByteHop.Views.LogView"
+             x:DataType="vm:LogViewModel">
+    <UserControl.Styles>
+        <!-- Wide: table columns. Compact (phone): two lines per entry and a session list to choose from. -->
+        <Style Selector="Grid.narrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=".compact Grid.narrow">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector=".compact Grid.wide">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=".compact Border.tableHead">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <!-- On phones the session drop-down already says what is shown -->
+        <Style Selector=".compact Border.scope">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="Button.filterToggle">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="14,8" />
+        </Style>
+
+        <Style Selector="Border.tableHead">
+            <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+        <Style Selector="Border.tableHead TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        </Style>
+        <!-- A row is a button: clicking or Enter opens its details -->
+        <Style Selector="Button.logRow">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.logRow:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+        </Style>
+        <Style Selector="Button.logRow:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
+        </Style>
+
+        <Style Selector="ListBox.sessions">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.sessions > ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <!-- The item draws no background of its own: the card inside shows selection and the colour of "Alle Sitzungen" -->
+        <Style Selector="ListBox.sessions > ListBoxItem /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="ListBox.sessions > ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.sessions > ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.sessionCard">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="14,11" />
+        </Style>
+        <Style Selector="Border.sessionCard.selected">
+            <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Padding" Value="13,10" />
+        </Style>
+        <Style Selector="Border.sessionCard.all">
+            <Setter Property="Background" Value="{DynamicResource AllSessionsTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AllSessionsLineBrush}" />
+        </Style>
+        <Style Selector="Border.sessionCard.all.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource AllSessionsBrush}" />
+        </Style>
+        <Style Selector="TextBlock.allTitle">
+            <Setter Property="Foreground" Value="{DynamicResource AllSessionsBrush}" />
+        </Style>
+
+        <!-- What the table shows, and the table itself in the colour of all sessions -->
+        <Style Selector="Border.scope">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Background" Value="{DynamicResource AccentTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.scope > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.scope.all">
+            <Setter Property="Background" Value="{DynamicResource AllSessionsTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AllSessionsLineBrush}" />
+        </Style>
+        <Style Selector="Border.scope.all > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AllSessionsBrush}" />
+        </Style>
+        <Style Selector="Border.card.all">
+            <Setter Property="BorderBrush" Value="{DynamicResource AllSessionsLineBrush}" />
+        </Style>
+        <Style Selector="Border.card.all Border.tableHead">
+            <Setter Property="Background" Value="{DynamicResource AllSessionsTintBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AllSessionsLineBrush}" />
+        </Style>
+        <Style Selector="Border.card.all Border.tableHead TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AllSessionsBrush}" />
+        </Style>
+        <Style Selector="ListBox.sessions > ListBoxItem /template/ Rectangle#SelectionIndicator">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBlock.attempt">
+            <Setter Property="Foreground" Value="{DynamicResource PrivateBrush}" />
+        </Style>
+        <Style Selector="TextBlock.running">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+        </Style>
+
+        <Style Selector="ToggleButton.pageSize">
+            <Setter Property="MinWidth" Value="46" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="Columns" ColumnDefinitions="290,*" Margin="24">
+        <!-- Sessions (wide screens) -->
+        <DockPanel x:Name="SessionColumn" Margin="0,0,20,0">
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Margin="2,4,0,12" Text="{l:T 'Sitzungen'}" />
+            <ListBox x:Name="SessionList" Classes="sessions" ItemsSource="{Binding Sessions}"
+                     SelectedItem="{Binding SelectedSession}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LogSessionItemViewModel">
+                        <Border Classes="sessionCard" Classes.all="{Binding IsAll}"
+                                Classes.selected="{Binding $parent[ListBoxItem].IsSelected}">
+                        <StackPanel Spacing="2">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="strong" Classes.allTitle="{Binding IsAll}" Text="{Binding Title}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Classes="muted small" Margin="8,0,0,0" Text="{Binding CountText}" />
+                            </Grid>
+                            <TextBlock Classes="muted small" Text="{Binding Machine}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="muted small" Text="{Binding WhenText}"
+                                       IsVisible="{Binding WhenText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Classes="small" Classes.attempt="{Binding IsAttempt}" Classes.running="{Binding IsRunning}"
+                                       Text="{Binding OutcomeText}" TextTrimming="CharacterEllipsis"
+                                       IsVisible="{Binding OutcomeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel x:Name="Main" Grid.Column="1">
+            <!-- Heading with the delete button -->
+            <Grid x:Name="Header" DockPanel.Dock="Top" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,14">
+                <TextBlock Classes="h1" Text="{l:T 'Protokoll'}" VerticalAlignment="Center" />
+                <Button x:Name="DeleteButton" Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0"
+                        Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" />
+            </Grid>
+
+            <!-- Phone: session and filters fold away, so the list gets the room -->
+            <Button x:Name="FilterToggle" DockPanel.Dock="Top" Classes="filterToggle" IsVisible="False"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,10"
+                    Click="OnFilterToggleClick" AutomationProperties.Name="{l:T 'Filter'}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="strong" Text="{l:T 'Filter'}" />
+                        <TextBlock Classes="muted small" Text="{Binding FilterSummary}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Path x:Name="FilterChevron" Grid.Column="1" Classes="icon" Data="M1,1 L7,7 L13,1"
+                          Width="14" Height="8" Margin="10,0,4,0" VerticalAlignment="Center" RenderTransformOrigin="50%,50%" />
+                </Grid>
+            </Button>
+
+            <StackPanel x:Name="FilterArea" DockPanel.Dock="Top">
+                <!-- Phone: the session to show -->
+                <ComboBox x:Name="SessionPicker" IsVisible="False" HorizontalAlignment="Stretch"
+                          Margin="0,0,0,10" ItemsSource="{Binding Sessions}" SelectedItem="{Binding SelectedSession}"
+                          AutomationProperties.Name="{l:T 'Sitzung'}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LogSessionItemViewModel">
+                            <StackPanel>
+                                <TextBlock Classes="strong" Classes.allTitle="{Binding IsAll}" Text="{Binding Title}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="muted small" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding CountText}" />
+                                    <Run Text="·" />
+                                    <Run Text="{Binding Machine}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- What the table shows -->
+                <Border Classes="scope" Classes.all="{Binding IsAllSessions}"
+                        HorizontalAlignment="Left" Margin="0,0,0,12">
+                    <TextBlock Text="{Binding Heading}" TextTrimming="CharacterEllipsis" />
+                </Border>
+
+                <!-- Filters -->
+                <WrapPanel x:Name="Filters" Margin="0,0,0,12">
+                    <TextBox x:Name="Search" Width="230" Margin="0,0,10,8" Text="{Binding SearchText}"
+                             PlaceholderText="{l:T 'Dateiname enthält …'}" AutomationProperties.Name="{l:T 'Dateiname enthält'}"
+                             ToolTip.Tip="{l:T 'Teil eines Dateinamens. % steht für beliebig viele Zeichen, _ für genau eines.'}" />
+                    <ComboBox Margin="0,0,10,8" MinWidth="150" ItemsSource="{Binding Actions}"
+                              SelectedItem="{Binding SelectedAction}" AutomationProperties.Name="{l:T 'Aktion'}" />
+                    <ComboBox Margin="0,0,10,8" MinWidth="150" ItemsSource="{Binding Results}"
+                              SelectedItem="{Binding SelectedResult}" AutomationProperties.Name="{l:T 'Ergebnis'}" />
+                    <ComboBox Margin="0,0,10,8" MinWidth="160" ItemsSource="{Binding Ranges}"
+                              SelectedItem="{Binding SelectedRange}" AutomationProperties.Name="{l:T 'Zeitraum'}" />
+                    <ComboBox Margin="0,0,10,8" MinWidth="160" ItemsSource="{Binding Peers}"
+                              SelectedItem="{Binding SelectedPeer}" IsVisible="{Binding IsAllSessions}"
+                              AutomationProperties.Name="{l:T 'Gerät'}" />
+                </WrapPanel>
+                <Button x:Name="CompactDeleteButton" IsVisible="False" Margin="0,0,0,12"
+                        Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+
+            <!-- Pages -->
+            <Grid x:Name="Pager" DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Classes="muted small" VerticalAlignment="Center" Margin="0,0,10,0" Text="{l:T 'Pro Seite'}" />
+                    <ItemsControl ItemsSource="{Binding PageSizes}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PageSizeOption">
+                                <ToggleButton Classes="pageSize" Content="{Binding Label}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                              Command="{Binding $parent[ItemsControl].((vm:LogViewModel)DataContext).SetPageSizeCommand}"
+                                              CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel x:Name="PageButtons" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Classes="muted small" VerticalAlignment="Center" Margin="0,0,4,0" Text="{Binding RangeText}" />
+                    <Button Content="{l:T '‹ Zurück'}" Command="{Binding PreviousPageCommand}" AutomationProperties.Name="{l:T 'Vorherige Seite'}" />
+                    <Button Content="{l:T 'Weiter ›'}" Command="{Binding NextPageCommand}" AutomationProperties.Name="{l:T 'Nächste Seite'}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Entries -->
+            <Border Classes="card" Classes.all="{Binding IsAllSessions}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="tableHead">
+                        <Grid ColumnDefinitions="96,112,*,104,124">
+                            <TextBlock Text="{l:T 'Zeit'}" />
+                            <TextBlock Grid.Column="1" Text="{l:T 'Aktion'}" />
+                            <TextBlock Grid.Column="2" Text="{l:T 'Datei'}" />
+                            <TextBlock Grid.Column="3" Text="{l:T 'Richtung'}" />
+                            <TextBlock Grid.Column="4" Text="{l:T 'Ergebnis'}" />
+                        </Grid>
+                    </Border>
+                    <Panel>
+                        <TextBlock Classes="muted" Margin="16" TextWrapping="Wrap" Text="{Binding EmptyText}"
+                                   IsVisible="{Binding IsEmpty}" />
+                        <ScrollViewer x:Name="EntryScroller">
+                            <ItemsControl x:Name="EntryList" ItemsSource="{Binding Entries}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LogEntryItemViewModel">
+                                        <Button Classes="logRow"
+                                                Command="{Binding $parent[ItemsControl].((vm:LogViewModel)DataContext).ShowDetailsCommand}"
+                                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                            <Panel>
+                                                <Grid Classes="wide" ColumnDefinitions="96,112,*,104,124">
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding TimeText}" />
+                                                        <TextBlock Classes="muted small" Text="{Binding DateText}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding ActionText}" />
+                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <TextBlock Classes.strong="{Binding HasFile}" Classes.muted="{Binding !HasFile}"
+                                                                   Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                                   ToolTip.Tip="{Binding Name}" />
+                                                        <TextBlock Classes="muted small" Text="{Binding DetailText}" TextTrimming="CharacterEllipsis"
+                                                                   IsVisible="{Binding HasDetail}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding DirectionText}"
+                                                               ToolTip.Tip="{Binding DirectionHint}" />
+                                                    <Border Grid.Column="4" Classes="chip badge" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                            Classes.ok="{Binding IsSuccess}" Classes.bad="{Binding IsProblem}"
+                                                            Classes.neutral="{Binding IsNeutral}">
+                                                        <TextBlock Text="{Binding ResultText}" />
+                                                    </Border>
+                                                </Grid>
+                                                <Grid Classes="narrow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                                    <TextBlock Classes="strong" TextTrimming="CharacterEllipsis" Margin="0,0,10,0">
+                                                        <Run Text="{Binding ActionText}" />
+                                                        <Run Text="·" />
+                                                        <Run Text="{Binding Name}" />
+                                                    </TextBlock>
+                                                    <Border Grid.Column="1" Classes="chip badge" VerticalAlignment="Top"
+                                                            Classes.ok="{Binding IsSuccess}" Classes.bad="{Binding IsProblem}"
+                                                            Classes.neutral="{Binding IsNeutral}">
+                                                        <TextBlock Text="{Binding ResultText}" />
+                                                    </Border>
+                                                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="muted small" Margin="0,3,0,0"
+                                                               TextWrapping="Wrap">
+                                                        <Run Text="{Binding DateText}" />
+                                                        <Run Text="{Binding TimeText}" />
+                                                        <Run Text="·" />
+                                                        <Run Text="{Binding DirectionText}" />
+                                                        <Run Text="{Binding NarrowSuffix}" />
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Panel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

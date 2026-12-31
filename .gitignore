@@ -1,0 +1,45 @@
+# Only what is needed to build and understand ByteHop goes to GitHub.
+# Release files go to GitHub Releases, not into the repository.
+
+# Build output and release files
+bin/
+obj/
+/packages/
+/publish/
+/releases/
+/TestResults/
+*.binlog
+*.nupkg
+
+# Templates without own work, not part of ByteHop.slnx
+/ByteHop.Browser/
+/ByteHop.iOS/
+
+# One-time script from the rename to ByteHop
+/ByteHop-umbenennen.ps1
+
+# Files of the Avalonia template that nothing uses any more
+/ByteHop/Assets/avalonia-logo.ico
+/ByteHop/Assets/Icon.png
+/ByteHop.Android/Icon.png
+/ByteHop.Android/Resources/drawable-v31/avalonia_anim.xml
+/ByteHop.Android/Resources/drawable-night-v31/avalonia_anim.xml
+
+# IDE settings and caches (Rider, ReSharper, Visual Studio, VS Code)
+.idea/
+riderModule.iml
+/_ReSharper.Caches/
+*.DotSettings.user
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Android signing keys: never into the public repository
+*.keystore
+*.jks

@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="560"
+             x:Class="ByteHop.Views.ConnectDialog"
+             x:DataType="vm:ConnectViewModel">
+    <Border Classes="dialog" Classes.suspicious="{Binding ShowWarning}" MaxWidth="560">
+        <StackPanel Spacing="18">
+            <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Border Background="Transparent" Margin="0,0,8,0" VerticalAlignment="Center"
+                            IsVisible="{Binding ShowWarning}" ToolTip.Tip="{Binding SuspiciousHint}"
+                            AutomationProperties.Name="{Binding SuspiciousHint}">
+                        <Path Classes="warnIcon" Data="{StaticResource IconWarning}" Width="24" Height="24" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Classes="h1" Text="{Binding Title}" TextWrapping="Wrap" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{Binding Peer.Detail}" />
+            </StackPanel>
+
+            <!-- Phones have no hover, so the reason is written out here, in one short line -->
+            <WrapPanel IsVisible="{Binding ShowWarning}">
+                <TextBlock Classes="small" Foreground="{DynamicResource WarningTextBrush}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" Margin="0,0,10,0" Text="{Binding SuspiciousHint}" />
+                <Button Classes="link" Padding="0" VerticalAlignment="Center" Content="{l:T 'Nicht mehr warnen'}"
+                        Command="{Binding DontWarnAgainCommand}" />
+            </WrapPanel>
+
+            <StackPanel Spacing="10" IsEnabled="{Binding CanChooseMode}">
+                <TextBlock FontWeight="Bold" Text="{l:T '1. Wer sieht die Freigaben?'}" />
+                <Border Classes="choice" Classes.checked="{Binding OnlyMe}">
+                    <RadioButton GroupName="ViewMode" IsChecked="{Binding OnlyMe}">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Nur ich sehe die Freigaben'}" />
+                            <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                       Text="{l:T 'Du siehst die Ordner des anderen Geräts, es sieht deine nicht.'}" />
+                        </StackPanel>
+                    </RadioButton>
+                </Border>
+                <Border Classes="choice" Classes.checked="{Binding Mutual}">
+                    <RadioButton GroupName="ViewMode" IsChecked="{Binding Mutual}">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Wir sehen uns gegenseitig'}" />
+                            <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                       Text="{l:T 'Beide sehen die Freigaben des anderen.'}" />
+                        </StackPanel>
+                    </RadioButton>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Spacing="10">
+                <TextBlock FontWeight="Bold" Text="{l:T '2. Code eingeben'}" />
+                <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding CodeHint}" />
+                <TextBox x:Name="CodeBox" Classes="code" Text="{Binding Code}" MaxLength="6" PlaceholderText="000000"
+                         IsEnabled="{Binding IsWaitingForCode}" AutomationProperties.Name="{l:T 'Code, sechs Ziffern'}" />
+            </StackPanel>
+
+            <TextBlock Classes="muted" Text="{Binding ConsentHint}" TextWrapping="Wrap" IsVisible="{Binding IsAwaitingConsent}" />
+
+            <Border Classes="warning" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                <Button Content="{l:T 'Abbrechen'}" Command="{Binding CancelCommand}" />
+                <Button Classes="accent" Content="{l:T 'Anfrage senden'}" Command="{Binding SendRequestCommand}"
+                        IsVisible="{Binding !IsWaitingForCode}" IsDefault="{Binding !IsWaitingForCode}" />
+                <Button Classes="accent" Content="{l:T 'Verbinden'}" Command="{Binding ConnectCommand}"
+                        IsVisible="{Binding IsWaitingForCode}" IsDefault="{Binding IsWaitingForCode}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0-android</TargetFramework>
+        <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+        <Nullable>enable</Nullable>
+        <!-- Never change it again: Android takes an app with another ID for a different app, so phones would have to
+             uninstall it and lose settings, log and trash. Named after the GitHub repository, as open source apps do. -->
+        <ApplicationId>io.github.eternaltestsystem.bytehop</ApplicationId>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+        <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+        <!-- One APK for every phone: since .NET 9 only the two 64-bit ABIs are built by default, which old
+             32-bit phones cannot install. Costs a larger APK and a longer build. -->
+        <RuntimeIdentifiers>android-arm;android-arm64;android-x86;android-x64</RuntimeIdentifiers>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Android"/>
+        <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\ByteHop\ByteHop.csproj"/>
+    </ItemGroup>
+</Project>

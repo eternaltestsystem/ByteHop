@@ -1,0 +1,9 @@
+﻿<Solution>
+  <Project Path="ByteHop.Android/ByteHop.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="ByteHop.Desktop/ByteHop.Desktop.csproj" />
+  <Project Path="ByteHop.Core.Tests/ByteHop.Core.Tests.csproj" />
+  <Project Path="ByteHop.Core/ByteHop.Core.csproj" />
+  <Project Path="ByteHop/ByteHop.csproj" />
+</Solution>

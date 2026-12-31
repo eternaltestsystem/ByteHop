@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="640"
+             x:Class="ByteHop.Views.TrashView"
+             x:DataType="vm:TrashViewModel">
+    <UserControl.Styles>
+        <Style Selector="Grid.narrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=".compact Grid.narrow">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector=".compact Grid.wide">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector=".compact Border.tableHead">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.tableHead">
+            <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="16,8" />
+        </Style>
+        <Style Selector="Border.tableHead TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        </Style>
+        <Style Selector="TextBlock.soon">
+            <Setter Property="Foreground" Value="{DynamicResource PrivateBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel x:Name="Root" Margin="24">
+        <Button DockPanel.Dock="Top" Classes="link" Padding="0" Margin="0,0,0,10" HorizontalAlignment="Left"
+                Content="{l:T '‹ Einstellungen'}" IsVisible="{Binding ShowBack}" Command="{Binding BackCommand}" />
+
+        <Grid x:Name="Header" DockPanel.Dock="Top" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,16">
+            <TextBlock Classes="h1" Text="{l:T 'Papierkorb'}" VerticalAlignment="Center" />
+            <Button x:Name="ClearButton" Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0"
+                    Content="{l:T 'Papierkorb leeren'}" Command="{Binding ClearCommand}" />
+        </Grid>
+
+        <Border DockPanel.Dock="Top" Classes="card" Padding="14,10" Margin="0,0,0,12"
+                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+        </Border>
+
+        <TextBlock DockPanel.Dock="Bottom" Classes="muted small" Margin="2,10,0,0" Text="{Binding Summary}" />
+
+        <Border Classes="card">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Classes="tableHead">
+                    <Grid ColumnDefinitions="*,200,100,Auto">
+                        <TextBlock Text="{l:T 'Name und ursprünglicher Ort'}" />
+                        <TextBlock Grid.Column="1" Text="{l:T 'Gelöscht'}" />
+                        <TextBlock Grid.Column="2" Text="{l:T 'Noch'}" />
+                        <TextBlock Grid.Column="3" Text="" Width="270" />
+                    </Grid>
+                </Border>
+                <Panel>
+                    <StackPanel Margin="16,20" Spacing="4" IsVisible="{Binding IsEmpty}">
+                        <TextBlock Classes="strong" Text="{l:T 'Der Papierkorb ist leer.'}" />
+                        <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                   Text="{l:T 'Löscht ein verbundenes Gerät im Löschmodus etwas auf diesem Gerät, kannst du es hier 30 Tage lang zurückholen.'}" />
+                    </StackPanel>
+                    <ScrollViewer>
+                        <ItemsControl x:Name="ItemList" ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TrashItemViewModel">
+                                    <Border Classes="row" Padding="16,10">
+                                        <Panel>
+                                            <Grid Classes="wide" ColumnDefinitions="*,200,100,Auto">
+                                                <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                    <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}" />
+                                                    <Path Classes="icon" Data="{StaticResource IconFile}" IsVisible="{Binding IsFile}" />
+                                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                        <TextBlock TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}">
+                                                            <Run Text="{Binding Name}" FontWeight="SemiBold" />
+                                                            <Run Text="{Binding SizeText}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" />
+                                                        </TextBlock>
+                                                        <TextBlock Classes="muted small" Text="{Binding Location}" TextTrimming="PrefixCharacterEllipsis"
+                                                                   ToolTip.Tip="{Binding Location}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock Text="{Binding DeletedText}" />
+                                                    <TextBlock Classes="muted small" Text="{Binding DeletedByText}"
+                                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DeletedBy}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes.soon="{Binding IsSoon}"
+                                                           Text="{Binding RemainingText}" ToolTip.Tip="{Binding ExpiresText}" />
+                                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" Width="270"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Button Classes="accent" Content="{l:T 'Zurückholen'}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Classes="link" Content="{l:T 'Endgültig löschen'}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).DeleteForeverCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Classes="narrow" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+                                                <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}"
+                                                      VerticalAlignment="Top" Margin="0,2,0,0" />
+                                                <Path Classes="icon" Data="{StaticResource IconFile}" IsVisible="{Binding IsFile}"
+                                                      VerticalAlignment="Top" Margin="0,2,0,0" />
+                                                <Grid Grid.Column="1" ColumnDefinitions="*,Auto" Margin="10,0,0,0">
+                                                    <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Classes="small" Classes.soon="{Binding IsSoon}" Margin="8,0,0,0"
+                                                               Text="{Binding RemainingText}" />
+                                                </Grid>
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted small" Margin="10,2,0,0"
+                                                           TextWrapping="Wrap" Text="{Binding NarrowDetail}" />
+                                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="10,8,0,0">
+                                                    <Button Classes="accent" Content="{l:T 'Zurückholen'}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).RestoreCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Classes="link" Content="{l:T 'Endgültig löschen'}"
+                                                            Command="{Binding $parent[ItemsControl].((vm:TrashViewModel)DataContext).DeleteForeverCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Panel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="360"
+             x:Class="ByteHop.Views.ConnectByAddressDialog"
+             x:DataType="vm:ConnectByAddressViewModel">
+    <Border Classes="dialog" MaxWidth="560">
+        <StackPanel Spacing="18">
+            <TextBlock Classes="h1" Text="{l:T 'Mit IP-Adresse verbinden'}" TextWrapping="Wrap" />
+
+            <StackPanel Spacing="8">
+                <TextBox x:Name="AddressBox" Text="{Binding Address}" PlaceholderText="192.168.178.23"
+                         AutomationProperties.Name="{l:T 'IP-Adresse des anderen Geräts'}" />
+                <SelectableTextBlock Classes="muted small" Text="{Binding OwnAddresses}" TextWrapping="Wrap"
+                                     IsVisible="{Binding OwnAddresses, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+
+            <Border Classes="warning" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+                <Button Content="{l:T 'Abbrechen'}" Command="{Binding CancelCommand}" />
+                <Button Classes="accent" Content="{l:T 'Weiter'}" Command="{Binding NextCommand}" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             x:Class="ByteHop.Views.ConflictDialog"
+             x:DataType="vm:ConflictViewModel">
+    <Border Classes="dialog" MaxWidth="600">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="h1" TextWrapping="Wrap" Text="{Binding Title}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Subtitle}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,12,*">
+                <Border Classes="card" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Classes="muted small" Text="{l:T 'Hier vorhanden'}" />
+                        <TextBlock Classes="strong" Text="{Binding ExistingDetail}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="card" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Classes="muted small" Text="{Binding IncomingLabel}" />
+                        <TextBlock Classes="strong" Text="{Binding IncomingDetail}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <StackPanel Spacing="8">
+                <Border Classes="choice" Classes.checked="{Binding Overwrite}">
+                    <RadioButton GroupName="Conflict" IsChecked="{Binding Overwrite}">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Überschreiben'}" />
+                            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:T 'Die vorhandene Datei wird ersetzt.'}" />
+                        </StackPanel>
+                    </RadioButton>
+                </Border>
+                <Border Classes="choice" Classes.checked="{Binding Skip}">
+                    <RadioButton GroupName="Conflict" IsChecked="{Binding Skip}">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Überspringen'}" />
+                            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{l:T 'Diese Datei wird nicht übertragen.'}" />
+                        </StackPanel>
+                    </RadioButton>
+                </Border>
+                <Border Classes="choice" Classes.checked="{Binding KeepBoth}">
+                    <RadioButton GroupName="Conflict" IsChecked="{Binding KeepBoth}">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Beide behalten'}" />
+                            <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding KeepBothText}" />
+                        </StackPanel>
+                    </RadioButton>
+                </Border>
+            </StackPanel>
+            <CheckBox IsChecked="{Binding ApplyToAll}" Content="{l:T 'Für alle weiteren Dateien dieser Übertragung übernehmen'}" />
+            <TextBlock Classes="muted small" TextWrapping="Wrap" IsVisible="{Binding OtherConfirmsOverwrite}"
+                       Text="{l:T 'Ist am anderen Gerät der automatische Modus aus, muss es Überschreiben dort noch bestätigen.'}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                <Button Content="{l:T 'Übertragung abbrechen'}" Command="{Binding CancelCommand}" />
+                <Button Classes="accent" Content="{l:T 'Weiter'}" Command="{Binding ContinueCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

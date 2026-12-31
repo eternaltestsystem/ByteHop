@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             x:Class="ByteHop.Views.FolderBrowserDialog"
+             x:DataType="vm:FolderBrowserViewModel">
+    <Border Classes="dialog" MaxWidth="560" Padding="0">
+        <DockPanel MaxHeight="620">
+            <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="24,24,24,12">
+                <TextBlock Classes="h1" Text="{l:T 'Ordner freigeben'}" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <Button Classes="link" Content="{l:T '‹ Zurück'}" Command="{Binding UpCommand}" IsVisible="{Binding CanChoose}"
+                            Margin="0,0,8,0" />
+                    <TextBlock Grid.Column="1" Classes="muted small" VerticalAlignment="Center" Text="{Binding Location}"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12"
+                        Margin="24,12,24,24">
+                <Button Content="{l:T 'Abbrechen'}" Command="{Binding CancelCommand}" />
+                <Button Classes="accent" Content="{l:T 'Diesen Ordner freigeben'}" Command="{Binding ChooseCommand}" />
+            </StackPanel>
+            <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1">
+                <Panel>
+                    <ScrollViewer>
+                        <ItemsControl x:Name="FolderList" ItemsSource="{Binding Folders}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:EntryItemViewModel">
+                                    <Button Classes="entry"
+                                            Command="{Binding #FolderList.((vm:FolderBrowserViewModel)DataContext).OpenCommand}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Path Classes="icon" Data="{StaticResource IconFolder}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                                <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="muted small" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Classes="muted" Margin="24,16" Text="{Binding Message}" TextWrapping="Wrap"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Panel>
+            </Border>
+        </DockPanel>
+    </Border>
+</UserControl>

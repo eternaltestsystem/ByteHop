@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             xmlns:views="using:ByteHop.Views"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="ByteHop.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource PageBackgroundBrush}">
+    <!-- Dialog views; on the control, so every new dialog host finds them -->
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:ConnectViewModel">
+            <views:ConnectDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ConnectByAddressViewModel">
+            <views:ConnectByAddressDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:IncomingRequestViewModel">
+            <views:IncomingRequestDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ApprovalViewModel">
+            <views:ApprovalDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ConflictViewModel">
+            <views:ConflictDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:StorageAccessViewModel">
+            <views:StorageAccessDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:FolderBrowserViewModel">
+            <views:FolderBrowserDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ConfirmViewModel">
+            <views:ConfirmDialog />
+        </DataTemplate>
+        <DataTemplate DataType="vm:LogDetailsViewModel">
+            <views:LogDetailsDialog />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <!-- Its bottom margin makes room for the on-screen keyboard (see MainView.OnInputPaneChanged) -->
+    <Grid x:Name="LayoutRoot">
+        <DockPanel>
+            <!-- Computer: header bar -->
+            <Border DockPanel.Dock="Top" Height="60" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1"
+                    IsVisible="{Binding !IsCompact}">
+                <Grid ColumnDefinitions="Auto,*" Margin="20,0">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Text="ByteHop" FontSize="16" FontWeight="Bold" />
+                        <TextBlock Classes="muted" Text="{Binding SelectedNavItem.Title}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right"
+                                VerticalAlignment="Center" IsVisible="{Binding IsConnected}">
+                        <Border Classes="chip" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SessionLabel}" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <Button Content="{l:T 'Trennen'}" Command="{Binding DisconnectCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Phone: title bar -->
+            <Border DockPanel.Dock="Top" Height="56" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1"
+                    IsVisible="{Binding IsCompact}">
+                <TextBlock Margin="16,0" VerticalAlignment="Center" FontSize="17" FontWeight="Bold"
+                           Text="{Binding SelectedNavItem.Title}" />
+            </Border>
+
+            <!-- Phone: the running session below the title -->
+            <Border DockPanel.Dock="Top" Background="{DynamicResource AccentTintBrush}" Padding="16,6,8,6"
+                    IsVisible="{Binding ShowPhoneSessionBar}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource AccentBrush}" Text="{Binding SessionLabel}" />
+                    <Button Grid.Column="1" Classes="link" Content="{l:T 'Dateien'}" Command="{Binding OpenFilesCommand}" />
+                    <Button Grid.Column="2" Classes="link" Content="{l:T 'Trennen'}" Command="{Binding DisconnectCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- Phone: tabs at the bottom -->
+            <Border x:Name="PhoneTabs" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="0,1,0,0" IsVisible="{Binding IsCompact}">
+                <ListBox Classes="tabs" ItemsSource="{Binding PhoneNavItems}"
+                         SelectedItem="{Binding SelectedPhoneNavItem}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NavItem">
+                            <TextBlock Text="{Binding Title}" HorizontalAlignment="Center" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <!-- Computer: side menu -->
+            <Border DockPanel.Dock="Left" Width="200" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0"
+                    IsVisible="{Binding !IsCompact}">
+                <DockPanel Margin="12">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="10" Spacing="2">
+                        <TextBlock Classes="muted small" Text="{l:T 'Dieses Gerät'}" />
+                        <TextBlock Classes="small" FontWeight="Bold" Text="{Binding DeviceName}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="muted small" Text="{l:T 'sichtbar im Netzwerk'}" />
+                    </StackPanel>
+                    <ListBox Classes="nav" ItemsSource="{Binding NavItems}"
+                             SelectedItem="{Binding SelectedNavItem}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem" x:DataType="vm:NavItem">
+                                <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
+                                <Setter Property="ToolTip.Tip" Value="{Binding Hint}" />
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:NavItem">
+                                <TextBlock Text="{Binding Title}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- The other device may delete here right now -->
+            <Border DockPanel.Dock="Top" Classes="deleteBanner" Margin="16,16,16,0" IsVisible="{Binding IsOwnDeleteMode}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Path Classes="icon" Stroke="{DynamicResource DangerBrush}" Data="{StaticResource IconTrash}"
+                          VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="12,0">
+                        <TextBlock FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+                                   Text="{Binding OwnDeleteText}" />
+                        <TextBlock Classes="small" Foreground="#7A1C16" TextWrapping="Wrap"
+                                   Text="{Binding OwnDeleteHint}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{l:T 'Beenden'}" Command="{Binding EndOwnDeleteModeCommand}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- A message about the connection, such as the other device disconnecting -->
+            <Border DockPanel.Dock="Top" Classes="warning" Margin="16,16,16,0" Padding="16,10"
+                    IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding Notice}" TextWrapping="Wrap" />
+                    <Button Grid.Column="1" Classes="link" Content="OK" Command="{Binding DismissNoticeCommand}" />
+                </Grid>
+            </Border>
+
+            <ContentControl Content="{Binding CurrentPage}" />
+        </DockPanel>
+
+        <!-- Dialogs above the page; the view puts a fresh host into this layer (see MainView.axaml.cs) -->
+        <Border x:Name="DialogLayer" Background="{DynamicResource OverlayBrush}"
+                IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </Grid>
+</UserControl>

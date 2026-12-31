@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="ByteHop.Views.UpdatesView"
+             x:DataType="vm:UpdatesViewModel">
+    <ScrollViewer>
+        <StackPanel x:Name="Root" Margin="24" Spacing="16">
+            <Button Classes="link" Padding="0" HorizontalAlignment="Left"
+                    Content="{l:T '‹ Einstellungen'}" IsVisible="{Binding ShowBack}" Command="{Binding BackCommand}" />
+
+            <StackPanel Spacing="2">
+                <TextBlock Classes="h1" Text="{l:T 'Updates'}" />
+                <TextBlock Classes="muted small" Text="{Binding VersionText}" />
+            </StackPanel>
+
+            <!-- As wide as the page on phones, at most 560 on computers -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="560" />
+                </Grid.ColumnDefinitions>
+                <Border Classes="card" Padding="20,16">
+                    <StackPanel Spacing="12">
+                        <!-- Computers only: on phones Android asks before every installation -->
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding OffersAutoUpdate}">
+                            <TextBlock Classes="strong" Text="{l:T 'Beim Start aktualisieren'}" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdate}" OnContent="{l:T 'an'}" OffContent="{l:T 'aus'}"
+                                          VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Beim Start aktualisieren'}" />
+                        </Grid>
+                        <WrapPanel>
+                            <Button Margin="0,0,8,8" Content="{l:T 'Nach Updates suchen'}" Command="{Binding CheckCommand}" />
+                            <Button Classes="accent" Margin="0,0,8,8" Content="{l:T 'Jetzt aktualisieren'}"
+                                    Command="{Binding InstallCommand}" IsVisible="{Binding CanInstall}" />
+                        </WrapPanel>
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadPercent}"
+                                     IsVisible="{Binding IsDownloading}" AutomationProperties.Name="{l:T 'Fortschritt'}" />
+                        <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding Status}"
+                                   IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

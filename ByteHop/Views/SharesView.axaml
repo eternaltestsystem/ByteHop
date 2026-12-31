@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="ByteHop.Views.SharesView"
+             x:DataType="vm:SharesViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="16">
+            <Grid x:Name="Header" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="h1" Text="{l:T 'Freigegebene Ordner'}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button x:Name="AddButton" Grid.Column="1" Classes="accent" Content="{l:T 'Ordner freigeben …'}"
+                        VerticalAlignment="Center" Margin="16,0,0,0" Command="{Binding AddCommand}" />
+            </Grid>
+
+            <Border Classes="warning" IsVisible="{Binding StorageAccessMissing}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Path Classes="icon" Stroke="{DynamicResource WarningTextBrush}" Data="{StaticResource IconWarning}"
+                          VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
+                        <TextBlock FontWeight="Bold" TextWrapping="Wrap" Text="{l:T 'Zugriff auf alle Dateien fehlt'}" />
+                        <TextBlock Classes="small" TextWrapping="Wrap"
+                                   Text="{l:T 'Ohne diese Android-Berechtigung kann ByteHop die Ordner weder anzeigen noch Dateien darin ablegen.'}" />
+                        <Button Classes="accent" Margin="0,8,0,0" Content="{l:T 'Zugriff erlauben'}" Command="{Binding RequestAccessCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="muted" Margin="16" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}"
+                               Text="{l:T 'Noch nichts freigegeben.'}" />
+                    <ItemsControl x:Name="ShareList" ItemsSource="{Binding Shares}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShareItemViewModel">
+                                <Border Classes="row" Padding="16,12">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Path Classes="icon" Data="{StaticResource IconFolder}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <StackPanel Grid.Column="1" Margin="12,0" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Classes="strong" Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <WrapPanel>
+                                                <Border Classes="chip badge" Classes.shared="{Binding !IsRemovable}"
+                                                        Classes.private="{Binding IsRemovable}" Margin="0,0,8,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Place}" />
+                                                </Border>
+                                                <Border Classes="chip badge" Margin="0,0,8,2" VerticalAlignment="Center"
+                                                        IsVisible="{Binding IsProtected}">
+                                                    <TextBlock Text="{l:T 'Systemordner · nur herunterladen'}" />
+                                                </Border>
+                                                <TextBlock Classes="small" VerticalAlignment="Center" TextWrapping="Wrap"
+                                                           Text="{Binding Location}" IsVisible="{Binding HasLocation}" />
+                                            </WrapPanel>
+                                            <TextBlock Classes="muted small" Text="{Binding Path}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Classes="link" Content="{l:T 'Entfernen'}" VerticalAlignment="Center"
+                                                Command="{Binding #ShareList.((vm:SharesViewModel)DataContext).RemoveCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="warning" IsVisible="{Binding HasWarning}">
+                <Grid ColumnDefinitions="Auto,*">
+                    <Path Classes="icon" Stroke="{DynamicResource WarningTextBrush}" Data="{StaticResource IconWarning}"
+                          VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
+                        <TextBlock FontWeight="Bold" Text="{Binding WarningTitle}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small" TextWrapping="Wrap"
+                                   Text="{l:T 'Darin liegen auch Browserdaten und gespeicherte Passwörter. Wer verbunden ist, kann sie herunterladen. Gib lieber einzelne Ordner wie Bilder oder Dokumente frei.'}" />
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="{l:T 'Trotzdem freigeben'}" Margin="0,0,10,0" Command="{Binding ConfirmSensitiveCommand}" />
+                            <Button Classes="accent" Content="{l:T 'Anderen Ordner wählen'}" Command="{Binding ChooseOtherCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Message}"
+                       IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <Grid ColumnDefinitions="Auto,*">
+                <Path Classes="icon" Width="16" Height="16" Stroke="{DynamicResource MutedTextBrush}"
+                      Data="{StaticResource IconLock}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                <TextBlock Grid.Column="1" Classes="muted small" Margin="10,0,0,0" TextWrapping="Wrap"
+                           Text="{l:T 'Systemordner lassen sich nur herunterladen. Hochladen und Löschen lehnt dieses Gerät dort immer ab.'}" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

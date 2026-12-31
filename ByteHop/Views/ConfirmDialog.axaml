@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ByteHop.ViewModels"
+             x:Class="ByteHop.Views.ConfirmDialog"
+             x:DataType="vm:ConfirmViewModel">
+    <Border Classes="dialog" MaxWidth="480">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="h1" TextWrapping="Wrap" Text="{Binding Title}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Text}" />
+            </StackPanel>
+            <WrapPanel HorizontalAlignment="Right">
+                <Button Content="{l:T 'Abbrechen'}" Margin="0,0,12,0" Command="{Binding CancelCommand}" />
+                <Button Classes="danger" Content="{Binding ConfirmLabel}" Command="{Binding ConfirmCommand}"
+                        IsVisible="{Binding IsDanger}" />
+                <Button Classes="accent" Content="{Binding ConfirmLabel}" Command="{Binding ConfirmCommand}"
+                        IsVisible="{Binding IsNotDanger}" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

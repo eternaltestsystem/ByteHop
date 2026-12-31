@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="ByteHop.Views.DevicesView"
+             x:DataType="vm:DevicesViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="16">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="h1" Text="{l:T 'Geräte im Netzwerk'}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"
+                            Margin="16,0,0,0" IsVisible="{Binding IsSearching}">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                    <TextBlock Classes="muted small" Text="{l:T 'Suche läuft'}" />
+                </StackPanel>
+            </Grid>
+
+            <Border Classes="warning" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+                    <TextBlock Classes="small" Opacity="0.75" Text="{Binding ErrorDetail}" TextWrapping="Wrap" />
+                    <Button Content="{l:T 'Erneut versuchen'}" Command="{Binding RetryDiscoveryCommand}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="muted" Margin="16" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}"
+                               Text="{l:T 'Noch kein anderes Gerät gefunden. Öffne ByteHop auf dem anderen Gerät im selben WLAN; es erscheint dann von selbst.'}" />
+                    <ItemsControl x:Name="PeerList" ItemsSource="{Binding Peers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PeerItemViewModel">
+                                <Border Classes="row" Classes.suspicious="{Binding IsSuspicious}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Classes="iconTile" VerticalAlignment="Center">
+                                            <Panel>
+                                                <Path Classes="icon" Data="{StaticResource IconPhone}"
+                                                      IsVisible="{Binding IsPhone}" />
+                                                <Path Classes="icon" Data="{StaticResource IconPc}"
+                                                      IsVisible="{Binding !IsPhone}" />
+                                            </Panel>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <!-- Transparent background: the tooltip shows over the whole sign, not only its lines -->
+                                                <Border Background="Transparent" Margin="0,0,6,0" VerticalAlignment="Center"
+                                                        IsVisible="{Binding IsSuspicious}"
+                                                        ToolTip.Tip="{x:Static vm:PeerItemViewModel.SuspiciousHint}"
+                                                        AutomationProperties.Name="{x:Static vm:PeerItemViewModel.SuspiciousHint}">
+                                                    <Path Classes="warnIcon" Data="{StaticResource IconWarning}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Classes="strong" Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                                            </Grid>
+                                            <TextBlock Classes="muted small" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Classes="accent" Content="{l:T 'Verbinden'}"
+                                                Command="{Binding #PeerList.((vm:DevicesViewModel)DataContext).ConnectCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <WrapPanel Orientation="Horizontal">
+                <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,0,12,8" TextWrapping="Wrap"
+                           Text="{l:T 'Gerät fehlt? Im Hotspot finden sich Geräte manchmal nicht von selbst.'}" />
+                <Button Content="{l:T 'IP-Adresse eingeben'}" Command="{Binding EnterAddressCommand}" Margin="0,0,0,8" />
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

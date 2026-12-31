@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:l="using:ByteHop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:ByteHop.ViewModels"
+             xmlns:naming="using:ByteHop.Core.Naming"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="ByteHop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+    <UserControl.Styles>
+        <Style Selector="Grid.setting">
+            <Setter Property="Margin" Value="0,0,0,0" />
+        </Style>
+        <Style Selector="Border.settingRow">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="0,14" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="16">
+            <TextBlock Classes="h1" Text="{l:T 'Einstellungen'}" />
+
+            <!-- Phones: the trash has no tab of its own -->
+            <Button Classes="entry" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                    IsVisible="{Binding ShowTrashEntry}" Command="{Binding OpenTrashCommand}"
+                    AutomationProperties.Name="{l:T 'Papierkorb öffnen'}">
+                <Border Classes="card" Padding="16,14">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Classes="icon" Data="{StaticResource IconTrash}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Margin="12,0" Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Papierkorb'}" />
+                            <TextBlock Classes="muted small" FontWeight="Normal" TextWrapping="Wrap">
+                                <Run Text="{Binding TrashSummary}" />
+                                <Run Text="{l:T '· Gelöschtes bleibt 30 Tage'}" />
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Classes="muted" FontSize="20" VerticalAlignment="Center" Text="›" />
+                    </Grid>
+                </Border>
+            </Button>
+
+            <!-- Phones: the updates have no tab of their own either -->
+            <Button Classes="entry" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0"
+                    IsVisible="{Binding ShowUpdatesEntry}" Command="{Binding OpenUpdatesCommand}"
+                    AutomationProperties.Name="{l:T 'Updates öffnen'}">
+                <Border Classes="card" Padding="16,14">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Classes="icon" Data="{StaticResource IconUpdate}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Margin="12,0" Spacing="2">
+                            <TextBlock Classes="strong" Text="{l:T 'Updates'}" />
+                            <TextBlock Classes="muted small" FontWeight="Normal" TextWrapping="Wrap"
+                                       Text="{Binding Updates.VersionText}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Classes="muted" FontSize="20" VerticalAlignment="Center" Text="›" />
+                    </Grid>
+                </Border>
+            </Button>
+
+            <Grid x:Name="Columns" ColumnDefinitions="*,16,340" RowDefinitions="Auto,Auto">
+                <Border x:Name="RightsCard" Classes="card" Padding="20,6,20,16" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Classes="h2" Margin="0,14,0,2" Text="{l:T 'Was andere bei diesem Gerät dürfen'}" />
+                        <Border Classes="settingRow" Padding="0,0,0,8">
+                            <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                       Text="{l:T 'Herunterladen ist immer erlaubt.'}" />
+                        </Border>
+
+                        <Border Classes="settingRow">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,16,0">
+                                    <TextBlock Classes="strong" Text="{l:T 'Hochladen erlauben'}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="{l:T 'Andere dürfen Dateien bei diesem Gerät ablegen.'}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AllowPush}" OnContent="{l:T 'an'}" OffContent="{l:T 'aus'}"
+                                              AutomationProperties.Name="{l:T 'Hochladen erlauben'}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="settingRow">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,16,0">
+                                    <TextBlock Classes="strong" Text="{l:T 'Löschen erlauben'}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="{l:T 'Andere dürfen Dateien bei diesem Gerät löschen.'}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AllowDelete}" OnContent="{l:T 'an'}" OffContent="{l:T 'aus'}"
+                                              AutomationProperties.Name="{l:T 'Löschen erlauben'}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="settingRow">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Spacing="2" Margin="0,0,16,0">
+                                    <TextBlock Classes="strong" Text="{l:T 'Automatischer Modus'}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="{l:T 'Andere dürfen ohne Nachfrage herunterladen, hochladen und löschen.'}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutomaticMode}" OnContent="{l:T 'an'}" OffContent="{l:T 'aus'}"
+                                              AutomationProperties.Name="{l:T 'Automatischer Modus'}" />
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Margin="0,14,0,0" Spacing="6">
+                            <TextBlock Classes="strong" Text="{l:T 'Löschmodus Dauer'}" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <NumericUpDown Value="{Binding DeleteModeMinutes}" Minimum="1" Maximum="60" Increment="1"
+                                               FormatString="0" Width="140" AutomationProperties.Name="{l:T 'Löschmodus Dauer in Minuten'}" />
+                                <TextBlock VerticalAlignment="Center" Text="{l:T 'Minuten'}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="DeviceCard" Grid.Column="2" Classes="card" Padding="20,6,20,20" VerticalAlignment="Top">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="h2" Margin="0,14,0,0" Text="{l:T 'Dieses Gerät'}" />
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="strong" Text="{l:T 'Anzeigename'}" />
+                            <TextBox Text="{Binding CustomName}" PlaceholderText="{Binding GeneratedName}"
+                                     MaxLength="{x:Static naming:DeviceName.MaxLength}" AutomationProperties.Name="{l:T 'Anzeigename'}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="strong" Text="{l:T 'Sprache'}" />
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                                      HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T 'Sprache'}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="strong" Text="{l:T 'Anzahl Geräte in der Liste'}" TextWrapping="Wrap" />
+                            <ComboBox ItemsSource="{Binding DeviceLimits}" SelectedItem="{Binding SelectedDeviceLimit}"
+                                      HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T 'Anzahl Geräte in der Liste'}" />
+                        </StackPanel>
+                        <!-- Switch beside the title, description below over the full width: the card is narrow -->
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsVisible="{Binding IsComputer}">
+                            <TextBlock Classes="strong" Text="{l:T 'Vorschaubilder in der Dateiliste'}" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowThumbnails}" OnContent="{l:T 'an'}" OffContent="{l:T 'aus'}"
+                                          VerticalAlignment="Center" AutomationProperties.Name="{l:T 'Vorschaubilder in der Dateiliste'}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="muted small" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Text="{l:T 'JPEG, PNG, GIF, BMP und WebP'}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Brings the Inno Setup compiler as a NuGet package, so the computer that builds the release needs no
+         installation of it. publish.ps1 restores this project and asks for $(InnoSetupCompiler), the path of
+         ISCC.exe, which the package sets. Nothing is built from it. -->
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Tools.InnoSetup" Version="7.1.1" PrivateAssets="all" />
+    </ItemGroup>
+</Project>
