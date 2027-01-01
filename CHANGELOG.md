@@ -2,7 +2,7 @@
 
 All notable changes to ByteHop. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2026-12-31
+## [1.0.0] - 2027-01-01
 
 The first release, for Windows (x64, x86, ARM64), Linux (x64, ARM64, ARM32) and Android 7 and later.
 
